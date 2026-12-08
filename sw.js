@@ -1,7 +1,7 @@
 /* Service worker — fa que el comandament funcioni sense connexió.
    Precacha tota l'app i els himnes; després serveix des de la memòria.
    Si canvies fitxers (o afegeixes himnes), puja el número de CACHE. */
-const CACHE = "boto-gol-v18";
+const CACHE = "boto-gol-v19";
 
 const ASSETS = [
   "./",
@@ -17,6 +17,7 @@ const ASSETS = [
   "sounds/dup-dup.mp3",
   "sounds/kernkraft-400.mp3",
   "sounds/piu-piu.mp3",
+  "sounds/prova.wav",
 ];
 
 self.addEventListener("install", (event) => {

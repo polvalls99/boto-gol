@@ -79,21 +79,121 @@ function isPlaying() {
   return true;
 }
 
-function stopAll() {
+// Es pot canviar el volum d'un <audio>? (a iOS no: el mana el mòbil)
+const CAN_FADE = (() => {
+  try { const a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; }
+  catch (_) { return false; }
+})();
+
+function cancelFade(el) {
+  if (el._fade) { clearInterval(el._fade); el._fade = null; }
+  try { el.volume = 1; } catch (_) {}
+}
+
+function hardStop(el) {
+  cancelFade(el);
+  try { el.pause(); } catch (_) {}
+  try { el.currentTime = 0; } catch (_) {}
+}
+
+// Final suau: baixa el volum en ~0,5 s i després atura.
+function fadeOut(el) {
+  if (!CAN_FADE || el.paused) { hardStop(el); return; }
+  if (el._fade) return;
+  const t0 = performance.now();
+  const v0 = el.volume;
+  el._fade = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / 500);
+    try { el.volume = v0 * (1 - k) * (1 - k); } catch (_) {}
+    if (k >= 1 || el.paused) hardStop(el);
+  }, 30);
+}
+
+function stopAll(smooth) {
   current = null;
   for (const el of els.values()) {
-    if (!el.paused) { try { el.pause(); } catch (_) {} }
-    try { el.currentTime = 0; } catch (_) {}
+    if (!el.paused) smooth ? fadeOut(el) : hardStop(el);
+    else if (!el._fade) { try { el.currentTime = 0; } catch (_) {} }
   }
+  if (testEl && !testEl.paused) hardStop(testEl);
 }
+
+/* ------------------------------------------------------------------ prova de so */
+let testEl = null;
+let testing = false;
+function playTest() {
+  forcePlaybackSession();
+  stopAll(false);
+  if (!testEl) {
+    testEl = new Audio("sounds/prova.wav");
+    testEl.preload = "auto";
+    testEl.setAttribute("playsinline", "");
+    testEl.addEventListener("ended", () => { testing = false; render(); });
+    testEl.addEventListener("pause", () => { testing = false; render(); });
+  }
+  try { testEl.currentTime = 0; } catch (_) {}
+  testing = true;
+  render();
+  let p;
+  try { p = testEl.play(); } catch (e) { p = Promise.reject(e); }
+  if (p && p.catch) p.catch(() => { testing = false; render(); toast("No ha sonat: torna-ho a provar"); });
+  toast("Sona per l'altaveu? Si no, connecta-hi el mòbil per Bluetooth");
+}
+
+/* ------------------------------------------------------------------ celebració */
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let goooUntil = 0;
+function celebrate() {
+  goooUntil = performance.now() + 1700;
+  setTimeout(render, 1750);
+  const fx = $("#fx");
+  fx.classList.remove("flash");
+  void fx.offsetWidth;               // reinicia l'animació
+  fx.classList.add("flash");
+  if (REDUCED) return;
+  const colors = ["#e5342b", "#ffffff", "#ffd23f", "#ffb03a", "#82ffa6", "#3ec6da"];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--x", (Math.random() * 30 - 15) + "vw");
+    c.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
+    c.style.setProperty("--d", (1.6 + Math.random() * 1.4) + "s");
+    c.style.animationDelay = Math.random() * 0.35 + "s";
+    if (i % 3 === 0) { c.style.width = "6px"; c.style.height = "6px"; c.style.borderRadius = "50%"; }
+    frag.appendChild(c);
+  }
+  fx.appendChild(frag);
+  setTimeout(() => { fx.querySelectorAll(".confetti").forEach((c) => c.remove()); }, 3400);
+}
+
+/* ------------------------------------------------------------------ progrés */
+const fmt = (sec) => {
+  sec = Math.max(0, Math.ceil(sec));
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+};
+function drawProgress() {
+  const el = state.playing ? current : null;
+  const d = el && isFinite(el.duration) ? el.duration : 0;
+  const t = el ? el.currentTime : 0;
+  $("#prog").style.width = d ? Math.min(100, (t / d) * 100) + "%" : "0%";
+  $("#time").textContent = d ? "-" + fmt(d - t) : "";
+}
+(function loop() {
+  if (state.playing) drawProgress();
+  requestAnimationFrame(loop);
+})();
 
 // S'ha de cridar DINS del toc de l'usuari.
 function playGoal() {
   forcePlaybackSession();
   const file = pickFile();
   if (!file) { toast("No hi ha himnes"); return; }
-  stopAll();
+  stopAll(false);
   const el = getEl(file);
+  cancelFade(el);
   // si un error de xarxa l'ha deixat penjat, torna'l a carregar
   if (el.error || el.networkState === 3) { el.src = file; el.load(); }
   el._started = performance.now();
@@ -112,11 +212,13 @@ function playGoal() {
       toast("No ha sonat: torna a prémer GOL");
     });
   }
+  $("#toast").classList.remove("show");
   render();
+  celebrate();
 }
 
 function stopGoal() {
-  stopAll();
+  stopAll(true);
   render();
 }
 
@@ -139,9 +241,15 @@ function render() {
   $("#random").classList.toggle("lit", state.random);
   $("#stop").classList.toggle("lit", state.playing);
 
-  $("#bt-name").textContent = state.playing
-    ? "▶ " + nameOf(state.currentFile)
+  const gooo = state.playing && performance.now() < goooUntil;
+  const name = $("#bt-name");
+  name.classList.toggle("goool", gooo);
+  name.textContent = gooo ? "GOOOOL!"
+    : state.playing ? "▶ " + nameOf(state.currentFile)
+    : testing ? "♪ Prova de so…"
     : (!SOUNDS.length ? "Sense himnes" : (state.ready ? "A punt" : "Carregant…"));
+  $("#test").classList.toggle("lit", testing);
+  drawProgress();
 
   $("#sound-mode").textContent = state.random
     ? "ALEATORI"
@@ -201,6 +309,11 @@ $("#sound-select").addEventListener("change", (ev) => {
     state.activeFile = ev.target.value;
   }
   render();
+});
+
+$("#test").addEventListener("click", () => {
+  buzz(15);
+  playTest();
 });
 
 $("#help").addEventListener("click", () => {

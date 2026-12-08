@@ -95,6 +95,17 @@ body{
 .led-red{background:#ff5145;box-shadow:0 0 11px #ff5145,0 0 0 1px #7a1712 inset}
 .blink{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.28}}
+.readout-row{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px}
+.readout-row .readout{flex:1;min-width:0}
+.time{font-family:var(--mono);font-size:12px;color:var(--lcd-ink);opacity:.75;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 7px rgba(130,255,166,.4)}
+.meter{position:relative;z-index:1;height:4px;border-radius:3px;overflow:hidden;
+  background:rgba(130,255,166,.1);box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}
+.meter i{display:block;height:100%;width:0;border-radius:3px;
+  background:var(--lcd-ink);box-shadow:0 0 8px rgba(130,255,166,.7)}
+.readout.goool{font-weight:900;font-size:19px;letter-spacing:.12em;
+  animation:goool .32s steps(1) 5}
+@keyframes goool{50%{opacity:.25}}
 .readout{position:relative;z-index:1;font-family:var(--mono);
   font-size:15px;letter-spacing:.06em;color:var(--lcd-ink);
   text-shadow:0 0 9px rgba(130,255,166,.45);
@@ -183,7 +194,8 @@ body{
     0 3px 7px -4px rgba(0,0,0,.6)}
 .key-stop{--key-accent:var(--red)}
 .key-rnd{--key-accent:var(--amber)}
-.key-info{--key-accent:var(--cyan);flex:0 0 64px}
+.key-info{--key-accent:var(--cyan);flex:0 0 58px}
+.key-test{--key-accent:#34e06a}
 .key-rnd[aria-pressed="true"]{background:linear-gradient(180deg,#f4dfb0,#e7c98c)}
 .key-rnd[aria-pressed="true"] .ico{color:#7a4a12}
 
@@ -192,27 +204,6 @@ body{
 .cap-row{display:flex;justify-content:space-between;align-items:baseline}
 .cap-row .cap.val{color:var(--lcd-ink);font-family:var(--mono);letter-spacing:.04em;
   text-shadow:0 0 6px rgba(130,255,166,.35)}
-
-/* fader amb tram omplert */
-.fader-wrap{padding:9px 12px;border-radius:10px;background:#0c0d12;
-  border:1px solid #060709;box-shadow:0 2px 8px #000 inset}
-.fader{-webkit-appearance:none;appearance:none;display:block;
-  width:100%;height:26px;background:transparent;cursor:pointer}
-.fader::-webkit-slider-runnable-track{height:8px;border-radius:5px;border:1px solid #2b2e37;
-  background:linear-gradient(90deg,var(--amber) 0 var(--v,60%),#07080b var(--v,60%) 100%);
-  box-shadow:0 1px 3px #000 inset}
-.fader::-moz-range-track{height:8px;border-radius:5px;border:1px solid #2b2e37;
-  background:#07080b;box-shadow:0 1px 3px #000 inset}
-.fader::-moz-range-progress{height:8px;border-radius:5px;background:var(--amber)}
-.fader::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-13px;
-  width:24px;height:30px;border-radius:6px;border:1px solid #7c7869;
-  background:
-    repeating-linear-gradient(90deg,#d9d4c6 0 2px,#bab5a6 2px 4px),
-    linear-gradient(180deg,#f2eee2,#b9b4a6);
-  box-shadow:0 4px 10px -3px #000,0 2px 0 #6c6858 inset}
-.fader::-moz-range-thumb{width:24px;height:30px;border-radius:6px;border:1px solid #7c7869;
-  background:repeating-linear-gradient(90deg,#d9d4c6 0 2px,#bab5a6 2px 4px);
-  box-shadow:0 4px 10px -3px #000}
 
 /* selector LCD */
 .select-wrap{position:relative}
@@ -245,6 +236,18 @@ body{
 .install:active{transform:translateY(1px)}
 .foot{font-size:8px;letter-spacing:.2em;color:#4b4f59;text-transform:uppercase;text-align:center}
 
+/* ---------------- celebració del gol ---------------- */
+.fx{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.fx.flash::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),rgba(229,52,43,.35) 45%,transparent 75%);
+  animation:flash .6s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.confetti{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;
+  animation:fall var(--d,2.2s) cubic-bezier(.25,.6,.45,1) forwards}
+@keyframes fall{
+  0%{transform:translate3d(0,0,0) rotate(0)}
+  100%{transform:translate3d(var(--x,0),105vh,0) rotate(var(--r,540deg));opacity:.9}}
+
 /* ---------------- overlays ---------------- */
 .veil{position:fixed;inset:0;z-index:50;background:rgba(6,7,10,.95);
   display:none;flex-direction:column;align-items:center;justify-content:center;
@@ -275,7 +278,8 @@ body[data-plat="other"] .plat-other{display:block}
   .device{--sp:8px}
   .screen{padding:9px 13px;gap:6px}
   .readout{font-size:13px}
-  .key{padding:12px 6px 8px}
+  .key{padding:12px 4px 8px}
+  .meter{height:3px}
   .deck{padding:9px 11px 11px}
   .foot{display:none}
 }

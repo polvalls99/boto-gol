@@ -5,13 +5,14 @@ es connecta a l'altaveu Bluetooth i reprodueix els himnes ell mateix.
 
 - Funciona **sense connexió** un cop oberta amb internet (es baixa tot).
 - **Instal·lable** com a app (PWA): queda a la pantalla d'inici amb icona pròpia.
-- Un botó gros de **GOL** (himne a l'atzar), **PARAR**, **RANDOM** i
+- Un botó gros de **GOL** (himne a l'atzar, amb confeti), **PARAR** (final suau),
+  **RANDOM**, **PROVA SO** (comprova que surt per l'altaveu), barra de temps i
   selector d'himnes. Estil comandament retro, a pantalla completa.
 
 ## Com es fa servir
 
 1. Connecta el mòbil a l'**altaveu Bluetooth** (Ajustos → Bluetooth).
-2. Obre la web (QR o enllaç).
+2. Obre la web (QR o enllaç) i prem **PROVA SO**: ha de sonar per l'altaveu.
 3. Puja el volum del mòbil i prem **GOL**. Torna a prémer GOL o **PARAR** per aturar.
 4. **Instal·la-la**: a Android surt el botó «INSTAL·LA L'APP»; a l'iPhone,
    Compartir → «Afegeix a la pantalla d'inici».
