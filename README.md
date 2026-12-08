@@ -37,7 +37,17 @@ Al cap d'un minut tindràs la web a:
 
 Fes un **QR** d'aquesta adreça (qualsevol generador) i enganxa'l a la caixa.
 
-## Afegir o canviar himnes
+## Himnes propis i jugadors (des del mòbil)
+
+Al desplegable d'himnes, tria **«⚙ Afegeix himnes i jugadors…»**:
+
+- **Els meus himnes**: tria un àudio del mòbil i queda guardat en aquell mòbil
+  (funciona sense connexió). A l'iPhone, millor amb l'app instal·lada a la
+  pantalla d'inici perquè Safari no els esborri.
+- **Jugadors**: afegeix noms i tria l'himne de cadascú. Surten com a botons
+  vermells sobre el comandament: toca qui ha marcat i sona el seu himne.
+
+## Afegir o canviar himnes del club (per a tothom)
 
 1. Posa el `.mp3` a `sounds/` amb nom sense espais ni accents (`la-bamba.mp3`).
 2. Afegeix-lo a `sounds.js` amb el nom que ha de sortir.
