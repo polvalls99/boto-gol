@@ -48,7 +48,6 @@
   </div>
 
   <div class="deck">
-    <div id="players" class="players" hidden></div>
     <div class="transport">
       <button id="stop" class="key key-stop" type="button">
         <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
@@ -128,11 +127,11 @@
 <div id="lib-panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="lib-title" hidden>
   <div class="sheet-in">
     <header class="sheet-head">
-      <b id="lib-title">Himnes i jugadors</b>
+      <b id="lib-title">Els meus himnes</b>
       <button id="lib-close" class="pill" type="button">Fet</button>
     </header>
 
-    <h3>Els meus himnes</h3>
+    <p class="hint">Afegeix les teves cançons. Surten a la llista d'himnes i entren a l'aleatori.</p>
     <ul id="my-list" class="lst"></ul>
     <label class="add-file">
       <span>＋ Afegeix un himne del mòbil</span>
@@ -140,13 +139,6 @@
     </label>
     <p class="hint">Es guarda en aquest mòbil i funciona sense connexió.</p>
 
-    <h3>Jugadors</h3>
-    <p class="hint">Surten com a botons sobre el comandament: toca qui ha marcat i sona el seu himne.</p>
-    <ul id="pl-list" class="lst"></ul>
-    <form id="pl-form" class="pl-add" autocomplete="off">
-      <input id="pl-name" maxlength="16" placeholder="Nom o dorsal (p. ex. Marc 7)" enterkeyhint="done">
-      <button class="pill" type="submit">Afegeix</button>
-    </form>
   </div>
 </div>
 

@@ -10,7 +10,6 @@ const state = {
   activeFile: null,   // himne fix (quan NO és aleatori)
   currentFile: null,  // el que sona ara
   ready: false,       // algun himne carregat
-  who: null,          // jugador que ha marcat (si s'ha triat)
 };
 
 function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
@@ -192,11 +191,9 @@ function drawProgress() {
 })();
 
 // S'ha de cridar DINS del toc de l'usuari.
-// opts: {file, who} — per als botons de jugador
-function playGoal(opts = {}) {
+function playGoal() {
   forcePlaybackSession();
-  const file = (opts.file && SOUNDS.some((x) => x.file === opts.file)) ? opts.file : pickFile();
-  state.who = opts.who || null;
+  const file = pickFile();
   if (!file) { toast("No hi ha himnes", "err"); return; }
   stopAll(false);
   const el = getEl(file);
@@ -251,8 +248,8 @@ function render() {
   const gooo = state.playing && performance.now() < goooUntil;
   const name = $("#bt-name");
   name.classList.toggle("goool", gooo);
-  name.textContent = gooo ? (state.who ? "GOOOOL de " + state.who + "!" : "GOOOOL!")
-    : state.playing ? "▶ " + (state.who ? state.who + " · " : "") + nameOf(state.currentFile)
+  name.textContent = gooo ? "GOOOOL!"
+    : state.playing ? "▶ " + nameOf(state.currentFile)
     : testing ? "♪ Prova de so…"
     : (!SOUNDS.length ? "Sense himnes" : (state.ready ? "A punt" : "Carregant…"));
   $("#test").classList.toggle("lit", testing);
@@ -292,7 +289,7 @@ function fillSelect() {
   soundOptions(sel, "🎲  Aleatori");
   const o = document.createElement("option");
   o.value = "__manage__";
-  o.textContent = "⚙  Afegeix himnes i jugadors…";
+  o.textContent = "＋  Afegeix els meus himnes…";
   sel.appendChild(o);
   if (state.activeFile && !SOUNDS.some((x) => x.file === state.activeFile)) {
     state.activeFile = null; state.random = true;
@@ -408,9 +405,9 @@ document.addEventListener("visibilitychange", () => {
 });
 refreshInstallUI();
 
-/* ------------------------------------------------------------------ himnes propis i jugadors
-   Els himnes propis es guarden al mòbil (IndexedDB) i funcionen sense xarxa.
-   Els jugadors, a localStorage: [{id, name, file|null}] (null = aleatori). */
+/* ------------------------------------------------------------------ himnes propis
+   Cada mòbil pot afegir els seus: es guarden al mòbil (IndexedDB) i
+   funcionen sense xarxa. */
 const DBNAME = "botogol";
 function idb() {
   if (idb._p) return idb._p;
@@ -471,31 +468,7 @@ async function delMine(file) {
   if (el) { if (el === current) stopGoal(); hardStop(el); el.removeAttribute("src"); els.delete(file); }
   try { URL.revokeObjectURL(s.src); } catch (_) {}
   SOUNDS.splice(SOUNDS.indexOf(s), 1);
-  for (const p of players) if (p.file === file) p.file = null;
-  savePlayers();
   afterLibChange();
-}
-
-const PL_KEY = "botogol.players";
-let players = [];
-try { players = JSON.parse(localStorage.getItem(PL_KEY) || "[]") || []; } catch (_) { players = []; }
-function savePlayers() { try { localStorage.setItem(PL_KEY, JSON.stringify(players)); } catch (_) {} }
-
-function renderChips() {
-  const box = $("#players");
-  box.innerHTML = "";
-  box.hidden = !players.length;
-  for (const p of players) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip";
-    b.textContent = p.name;
-    b.addEventListener("click", () => {
-      buzz(45);
-      playGoal({ file: p.file, who: p.name });
-    });
-    box.appendChild(b);
-  }
 }
 
 function renderLib() {
@@ -512,35 +485,10 @@ function renderLib() {
     li.append(n, del);
     my.appendChild(li);
   }
-
-  const pl = $("#pl-list");
-  pl.innerHTML = "";
-  if (!players.length) pl.innerHTML = '<li class="empty">Cap jugador encara.</li>';
-  players.forEach((p, i) => {
-    const li = document.createElement("li");
-    const n = document.createElement("span"); n.className = "nm"; n.textContent = p.name;
-    const sel = document.createElement("select");
-    sel.className = "lcd-select mini";
-    sel.setAttribute("aria-label", "Himne de " + p.name);
-    soundOptions(sel, "🎲 Aleatori");
-    sel.value = p.file && SOUNDS.some((x) => x.file === p.file) ? p.file : "__random__";
-    sel.addEventListener("change", () => {
-      p.file = sel.value === "__random__" ? null : sel.value;
-      savePlayers();
-    });
-    const del = document.createElement("button");
-    del.type = "button"; del.className = "x"; del.setAttribute("aria-label", "Treu " + p.name); del.textContent = "✕";
-    del.addEventListener("click", () => {
-      players.splice(i, 1); savePlayers(); renderLib(); renderChips();
-    });
-    li.append(n, sel, del);
-    pl.appendChild(li);
-  });
 }
 
 function afterLibChange() {
   fillSelect();
-  renderChips();
   if (!$("#lib-panel").hidden) renderLib();
 }
 
@@ -553,18 +501,6 @@ $("#file-in").addEventListener("change", (e) => {
   e.target.value = "";
   addMine(f);
 });
-$("#pl-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const inp = $("#pl-name");
-  const name = inp.value.trim().slice(0, 16);
-  if (!name) return;
-  players.push({ id: Date.now().toString(36), name, file: null });
-  savePlayers();
-  inp.value = "";
-  renderLib();
-  renderChips();
-});
-
 /* ------------------------------------------------------------------ pantalla encesa */
 let wakeLock = null;
 async function keepAwake() {
@@ -607,7 +543,6 @@ if ("serviceWorker" in navigator) {
 /* ------------------------------------------------------------------ arrencada */
 for (const s of SOUNDS) getEl(s.file);
 fillSelect();
-renderChips();
 updateFoot();
 checkSounds();
 loadMine();

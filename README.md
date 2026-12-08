@@ -37,15 +37,12 @@ Al cap d'un minut tindràs la web a:
 
 Fes un **QR** d'aquesta adreça (qualsevol generador) i enganxa'l a la caixa.
 
-## Himnes propis i jugadors (des del mòbil)
+## Els meus himnes (cada mòbil els seus)
 
-Al desplegable d'himnes, tria **«⚙ Afegeix himnes i jugadors…»**:
-
-- **Els meus himnes**: tria un àudio del mòbil i queda guardat en aquell mòbil
-  (funciona sense connexió). A l'iPhone, millor amb l'app instal·lada a la
-  pantalla d'inici perquè Safari no els esborri.
-- **Jugadors**: afegeix noms i tria l'himne de cadascú. Surten com a botons
-  vermells sobre el comandament: toca qui ha marcat i sona el seu himne.
+Al desplegable d'himnes, tria **«＋ Afegeix els meus himnes…»** i escull un àudio
+del mòbil. Queda guardat en aquell mòbil, surt a la llista, entra a l'aleatori i
+funciona sense connexió. A l'iPhone, millor amb l'app instal·lada a la pantalla
+d'inici perquè Safari no els esborri.
 
 ## Afegir o canviar himnes del club (per a tothom)
 
