@@ -70,3 +70,7 @@ per http — o simplement puja-ho a Pages.
 - Ja **no cal cap Raspberry**: tot passa al mòbil.
 - iOS: si bloqueges el mòbil, el so es pot aturar (limitació del navegador). Amb
   la pantalla encesa (l'app ho força mentre està oberta) va bé.
+- El so té **dues vies**: Web Audio (principal) i un `<audio>` de recanvi. Si en
+  tornar de multitasca, d'una trucada o després de molta estona quiet l'àudio del
+  mòbil s'ha adormit, el GOL sona igualment pel recanvi i l'altra via es refà
+  sola per al pròxim gol.
