@@ -255,6 +255,10 @@ function render() {
   $("#test").classList.toggle("lit", testing);
   drawProgress();
 
+  const mode = $("#sound-mode");
+  mode.textContent = state.random ? "ALEATORI" : "TRIAT";
+  mode.classList.toggle("rnd", state.random);
+
   const sel = $("#sound-select");
   sel.disabled = state.random;
   $(".select-wrap").classList.toggle("off", state.random);
@@ -275,7 +279,7 @@ function fillSelect() {
     o.value = value; o.textContent = text; parent.appendChild(o);
   };
   if (state.random) {
-    add(sel, "__random__", "🎲  Aleatori · treu RANDOM per triar");
+    add(sel, "__random__", "🎲  Aleatori");
   } else {
     const club = SOUNDS.filter((x) => !x.user);
     const mine = SOUNDS.filter((x) => x.user);
