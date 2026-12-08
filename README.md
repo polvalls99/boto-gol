@@ -6,7 +6,7 @@ es connecta a l'altaveu Bluetooth i reprodueix els himnes ell mateix.
 - Funciona **sense connexió** un cop oberta amb internet (es baixa tot).
 - **Instal·lable** com a app (PWA): queda a la pantalla d'inici amb icona pròpia.
 - Un botó gros de **GOL** (himne a l'atzar, amb confeti), **PARAR** (final suau),
-  **RANDOM**, **PROVA SO** (comprova que surt per l'altaveu), barra de temps i
+  **RANDOM** (encès: a l'atzar; apagat: tries l'himne a la llista), **PROVA SO** (comprova que surt per l'altaveu), barra de temps i
   selector d'himnes. Estil comandament retro, a pantalla completa.
 
 ## Com es fa servir
@@ -39,8 +39,7 @@ Fes un **QR** d'aquesta adreça (qualsevol generador) i enganxa'l a la caixa.
 
 ## Els meus himnes (cada mòbil els seus)
 
-Al desplegable d'himnes, tria **«＋ Afegeix els meus himnes…»** i escull un àudio
-del mòbil. Queda guardat en aquell mòbil, surt a la llista, entra a l'aleatori i
+Toca **«＋ Els meus himnes»** (al costat de HIMNE) i escull un àudio del mòbil. Queda guardat en aquell mòbil, surt a la llista, entra a l'aleatori i
 funciona sense connexió. A l'iPhone, millor amb l'app instal·lada a la pantalla
 d'inici perquè Safari no els esborri.
 

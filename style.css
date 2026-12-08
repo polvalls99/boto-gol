@@ -201,7 +201,15 @@ body{
 
 .row{display:flex;flex-direction:column;gap:6px}
 .cap{font-size:9px;letter-spacing:.18em;color:var(--ink-dim);font-weight:800}
-.cap-row{display:flex;justify-content:space-between;align-items:baseline}
+.cap-row{display:flex;justify-content:space-between;align-items:center}
+.cap-btn{appearance:none;cursor:pointer;border:1px solid #2a3a2e;border-radius:7px;
+  background:rgba(130,255,166,.06);color:var(--lcd-ink);
+  font:800 9.5px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;
+  padding:6px 9px;margin:-4px 0;text-shadow:0 0 6px rgba(130,255,166,.3)}
+.cap-btn:active{background:rgba(130,255,166,.14)}
+.select-wrap.off{opacity:.45}
+.select-wrap.off::after{display:none}
+.lcd-select:disabled{cursor:not-allowed;color:var(--lcd-ink);-webkit-text-fill-color:var(--lcd-ink);opacity:1}
 .cap-row .cap.val{color:var(--lcd-ink);font-family:var(--mono);letter-spacing:.04em;
   text-shadow:0 0 6px rgba(130,255,166,.35)}
 

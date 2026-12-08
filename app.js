@@ -255,46 +255,46 @@ function render() {
   $("#test").classList.toggle("lit", testing);
   drawProgress();
 
-  $("#sound-mode").textContent = state.random
-    ? "ALEATORI"
-    : (nameOf(state.activeFile) || "—").toUpperCase();
-
   const sel = $("#sound-select");
-  const want = state.random ? "__random__" : (state.activeFile || "__random__");
-  if (sel.value !== want && document.activeElement !== sel) sel.value = want;
+  sel.disabled = state.random;
+  $(".select-wrap").classList.toggle("off", state.random);
+  const want = state.random ? "__random__" : state.activeFile;
+  if (want && sel.value !== want && document.activeElement !== sel) sel.value = want;
 }
 
-function soundOptions(sel, randomLabel) {
+// En mode RANDOM la llista queda bloquejada ("Aleatori"); sense RANDOM, s'hi
+// tria la cançó.
+function fillSelect() {
+  const sel = $("#sound-select");
+  if (state.activeFile && !SOUNDS.some((x) => x.file === state.activeFile)) state.activeFile = null;
+  if (!state.random && !state.activeFile && SOUNDS.length) state.activeFile = SOUNDS[0].file;
+  if (!SOUNDS.length) state.random = true;
   sel.innerHTML = "";
   const add = (parent, value, text) => {
     const o = document.createElement("option");
     o.value = value; o.textContent = text; parent.appendChild(o);
   };
-  add(sel, "__random__", randomLabel);
-  const club = SOUNDS.filter((s) => !s.user);
-  const mine = SOUNDS.filter((s) => s.user);
-  const group = (label, list) => {
-    if (!list.length) return;
-    const g = document.createElement("optgroup");
-    g.label = label;
-    for (const s of list) add(g, s.file, s.name);
-    sel.appendChild(g);
-  };
-  if (mine.length) { group("Del club", club); group("Els meus", mine); }
-  else for (const s of club) add(sel, s.file, s.name);
-}
-
-function fillSelect() {
-  const sel = $("#sound-select");
-  soundOptions(sel, "🎲  Aleatori");
-  const o = document.createElement("option");
-  o.value = "__manage__";
-  o.textContent = "＋  Afegeix els meus himnes…";
-  sel.appendChild(o);
-  if (state.activeFile && !SOUNDS.some((x) => x.file === state.activeFile)) {
-    state.activeFile = null; state.random = true;
+  if (state.random) {
+    add(sel, "__random__", "🎲  Aleatori · treu RANDOM per triar");
+  } else {
+    const club = SOUNDS.filter((x) => !x.user);
+    const mine = SOUNDS.filter((x) => x.user);
+    const group = (label, list) => {
+      if (!list.length) return;
+      const g = document.createElement("optgroup");
+      g.label = label;
+      for (const x of list) add(g, x.file, x.name);
+      sel.appendChild(g);
+    };
+    if (mine.length) { group("Del club", club); group("Els meus", mine); }
+    else for (const x of club) add(sel, x.file, x.name);
   }
   render();
+}
+
+function setRandom(on) {
+  state.random = on;
+  fillSelect();
 }
 
 function pickFile() {
@@ -319,25 +319,16 @@ $("#stop").addEventListener("click", () => {
 
 $("#random").addEventListener("click", () => {
   buzz(15);
-  state.random = true;
-  render();
-  toast("Mode aleatori");
+  setRandom(!state.random);
+  toast(state.random ? "Mode aleatori" : "Tria l'himne a la llista de sota");
 });
+
+$("#add-mine").addEventListener("click", () => { buzz(10); openLib(); });
 
 $("#sound-select").addEventListener("change", (ev) => {
   buzz(10);
-  if (ev.target.value === "__manage__") {
-    ev.target.value = state.random ? "__random__" : state.activeFile;
-    openLib();
-    return;
-  }
-  if (ev.target.value === "__random__") {
-    state.random = true;
-    toast("Mode aleatori");
-  } else {
-    state.random = false;
-    state.activeFile = ev.target.value;
-  }
+  if (state.random || ev.target.value === "__random__") return;
+  state.activeFile = ev.target.value;
   render();
 });
 
@@ -454,7 +445,7 @@ async function addMine(fileObj) {
     await dbTx("readwrite", (st) => st.put({ id, name, data, type: fileObj.type || "audio/mpeg", added: Date.now() }));
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
     await loadMine();
-    toast("Afegit: " + name);
+    toast(state.random ? "Afegit: " + name + " (ja entra a l'aleatori)" : "Afegit: " + name);
   } catch (_) {
     toast("No s'ha pogut guardar l'himne", "err");
   }
