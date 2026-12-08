@@ -5,7 +5,7 @@ es connecta a l'altaveu Bluetooth i reprodueix els himnes ell mateix.
 
 - Funciona **sense connexió** un cop oberta amb internet (es baixa tot).
 - **Instal·lable** com a app (PWA): queda a la pantalla d'inici amb icona pròpia.
-- Un botó gros de **GOL** (himne a l'atzar), **PARAR**, **RANDOM**, volum i
+- Un botó gros de **GOL** (himne a l'atzar), **PARAR**, **RANDOM** i
   selector d'himnes. Estil comandament retro, a pantalla completa.
 
 ## Com es fa servir
@@ -49,7 +49,7 @@ Fes un **QR** d'aquesta adreça (qualsevol generador) i enganxa'l a la caixa.
 ```
 index.html            pantalla del comandament
 style.css             disseny (retro, pantalla completa, sense scroll)
-app.js                tota la lògica (reproducció, aleatori, volum, PWA)
+app.js                tota la lògica (reproducció, aleatori, PWA)
 sounds.js             llista d'himnes
 sw.js                 service worker → funciona offline
 manifest.webmanifest  metadades de la PWA
@@ -70,7 +70,6 @@ per http — o simplement puja-ho a Pages.
 - Ja **no cal cap Raspberry**: tot passa al mòbil.
 - iOS: si bloqueges el mòbil, el so es pot aturar (limitació del navegador). Amb
   la pantalla encesa (l'app ho força mentre està oberta) va bé.
-- El so té **dues vies**: Web Audio (principal) i un `<audio>` de recanvi. Si en
-  tornar de multitasca, d'una trucada o després de molta estona quiet l'àudio del
-  mòbil s'ha adormit, el GOL sona igualment pel recanvi i l'altra via es refà
-  sola per al pròxim gol.
+- El so surt per un `<audio>` normal, la via més fiable als mòbils: sona sempre
+  en prémer GOL, encara que tornis de multitasca, d'una trucada o del bloqueig.
+  El **volum** es regula amb els botons del mòbil.
